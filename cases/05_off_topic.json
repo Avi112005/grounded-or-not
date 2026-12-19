@@ -1,0 +1,10 @@
+{
+  "name": "stretch: off topic",
+  "why": "The answer is about something the policy does not cover at all. It shares a couple of words with the policy ('sign', 'page'), which must not be enough to look on-topic.",
+  "reference": "returns_policy.md",
+  "answer": "To reset your password, click Forgot password on the sign-in page and follow the link we email you. Our winter jackets are rated to minus 20 degrees.",
+  "expect": {
+    "verdict": "off_topic",
+    "claims": ["unsupported", "unsupported"]
+  }
+}

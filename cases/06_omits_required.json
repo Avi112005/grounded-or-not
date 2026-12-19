@@ -1,0 +1,19 @@
+{
+  "name": "stretch: true but leaves out required facts",
+  "why": "Everything said is supported, but a customer asking 'can I return this?' also needs the packaging rule and the sale-item exclusion. The last required fact shares words with the answer ('items', 'returned') but has the opposite polarity, so it must still count as missing.",
+  "reference": "returns_policy.md",
+  "answer": "Unworn items can be returned within 30 days of delivery for a full refund.",
+  "required": [
+    "Items can be returned within 30 days of delivery",
+    "Items must be in their original packaging with tags attached",
+    "Sale items cannot be returned"
+  ],
+  "expect": {
+    "verdict": "grounded_but_incomplete",
+    "claims": ["supported"],
+    "missing_required": [
+      "Items must be in their original packaging with tags attached",
+      "Sale items cannot be returned"
+    ]
+  }
+}

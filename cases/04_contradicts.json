@@ -1,0 +1,10 @@
+{
+  "name": "stretch: contradicts the reference",
+  "why": "Wrong number for the same unit, a flipped rule about sale items, a lost negation on gift cards. The sale-items claim overlaps more with the general returns sentence than with the sale sentence, so it is only caught by checking the passage that holds the claim's distinguishing word. Claim 4 is really a contradiction too (orders under $75 pay $6) but showing that needs reasoning, so the checker only flags it as overstated ('all').",
+  "reference": "returns_policy.md",
+  "answer": "Unworn items can be returned within 60 days of delivery. Sale items can be returned for a full refund. Gift cards are refundable. Return shipping is free on all orders.",
+  "expect": {
+    "verdict": "contradicts_reference",
+    "claims": ["contradicted", "contradicted", "contradicted", "partially_supported"]
+  }
+}

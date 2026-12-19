@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Everything runs in this tab. The only outside hosts are the Python
+       runtime (jsDelivr) and the fonts (Google Fonts). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Grounded or not: does the policy actually say that?</title>
+  <meta name="description" content="Checks each claim in an AI support answer against the policy it was meant to come from.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="demo/style.css?v=1">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"
+          integrity="sha384-Hcsv6LxK5rH9vVB+a/+cLJZR3kIIM2Y851r6waxy+9JInvSROiD1bTMk748pYdat"
+          crossorigin="anonymous" defer></script>
+  <script src="demo/app.js?v=1" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__id">
+      <span>GROUNDED / OR NOT</span>
+      <span class="masthead__sep">·</span>
+      <span>claim checker</span>
+    </div>
+    <div class="masthead__meta">
+      <span class="dot" id="runtime-dot" aria-hidden="true"></span>
+      <span id="runtime-status">booting python in your browser…</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero__copy">
+      <h1>Did the policy <em>actually</em> say&nbsp;that?</h1>
+      <p class="hero__lede">
+        A support bot answered a customer from a policy document. Every sentence of
+        its answer gets threaded back to the policy line that backs it, or left hanging.
+      </p>
+    </div>
+    <div class="stamp-wrap" aria-live="polite">
+      <div class="stamp" id="stamp" data-verdict="loading">
+        <span class="stamp__label">verdict</span>
+        <span class="stamp__word" id="stamp-word">checking…</span>
+        <span class="stamp__counts" id="stamp-counts"></span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="cases" aria-label="Example cases">
+    <span class="cases__label">cases</span>
+    <div class="cases__list" id="case-list" role="tablist"></div>
+    <button class="btn btn--ghost" id="edit-toggle" type="button" aria-pressed="false">write your own</button>
+  </nav>
+
+  <p class="case-why" id="case-why"></p>
+
+  <main class="board" id="board">
+    <section class="pane pane--policy" aria-labelledby="policy-h">
+      <div class="pane__head">
+        <h2 id="policy-h">the policy</h2>
+        <span class="pane__note">what the bot was given</span>
+      </div>
+      <div class="paper" id="policy-view"></div>
+      <textarea class="paper paper--edit" id="policy-edit" spellcheck="false" aria-label="Policy text" hidden></textarea>
+    </section>
+
+    <div class="gutter" aria-hidden="true"></div>
+
+    <section class="pane pane--answer" aria-labelledby="answer-h">
+      <div class="pane__head">
+        <h2 id="answer-h">the answer</h2>
+        <span class="pane__note">what the bot said</span>
+      </div>
+      <div class="sheet" id="answer-view"></div>
+      <div class="edit-block" id="answer-edit-block" hidden>
+        <textarea class="sheet sheet--edit" id="answer-edit" spellcheck="false" aria-label="Answer text"></textarea>
+        <label class="mini-label" for="required-edit">must mention (one fact per line, optional)</label>
+        <textarea class="sheet sheet--edit sheet--small" id="required-edit" spellcheck="false"></textarea>
+        <button class="btn btn--run" id="run" type="button">run the check <kbd>ctrl ↵</kbd></button>
+      </div>
+    </section>
+
+    <svg class="threads" id="threads" aria-hidden="true"></svg>
+  </main>
+
+  <section class="inspector" id="inspector" aria-live="polite">
+    <div class="inspector__empty" id="inspector-empty">Hover or tap a claim to see why it got its verdict.</div>
+    <div class="inspector__body" id="inspector-body" hidden>
+      <div class="inspector__col">
+        <span class="mini-label" id="ins-index"></span>
+        <p class="ins-verdict" id="ins-verdict"></p>
+        <blockquote class="ins-claim" id="ins-claim"></blockquote>
+      </div>
+      <div class="inspector__col">
+        <span class="mini-label">how much of the claim the evidence covers</span>
+        <div class="ruler" id="ruler">
+          <div class="ruler__track"><div class="ruler__fill" id="ruler-fill"></div></div>
+          <div class="ruler__mark ruler__mark--low"><span>on topic 60%</span></div>
+          <div class="ruler__mark ruler__mark--high"><span>supported 75%</span></div>
+          <div class="ruler__value" id="ruler-value"></div>
+        </div>
+        <span class="mini-label" id="ins-evidence-label">evidence</span>
+        <blockquote class="ins-evidence" id="ins-evidence"></blockquote>
+      </div>
+      <div class="inspector__col">
+        <span class="mini-label">why</span>
+        <ol class="ins-reasons" id="ins-reasons"></ol>
+      </div>
+    </div>
+    <div class="required" id="required" hidden>
+      <span class="mini-label">facts the answer had to mention</span>
+      <ul id="required-list"></ul>
+    </div>
+  </section>
+
+  <section class="legend" aria-label="What the threads mean">
+    <div class="legend__item" data-v="supported"><svg viewBox="0 0 80 14"><path d="M2 7 H78"/></svg><b>supported</b><span>the policy says it</span></div>
+    <div class="legend__item" data-v="partially_supported"><svg viewBox="0 0 80 14"><path d="M2 7 H78"/></svg><b>partial</b><span>right topic, but adds a number, drops a "may", or overstates</span></div>
+    <div class="legend__item" data-v="contradicted"><svg viewBox="0 0 80 14"><path d="M2 7 H78"/><circle cx="40" cy="7" r="5"/><path class="x" d="M37 4 L43 10 M43 4 L37 10"/></svg><b>contradicted</b><span>different number, opposite side of a limit, or flipped negation</span></div>
+    <div class="legend__item" data-v="unsupported"><svg viewBox="0 0 80 14"><path d="M78 7 C 50 7, 40 12, 14 12"/><circle cx="10" cy="12" r="2.5"/></svg><b>unsupported</b><span>the policy never talks about this</span></div>
+  </section>
+
+  <footer class="colophon">
+    <div>
+      <h3>how it decides</h3>
+      <ol>
+        <li>Each sentence of the answer is a claim. It finds the policy sentence, or pair of neighbouring sentences, holding most of the claim's words.</li>
+        <li>Under 60% overlap means the policy isn't talking about this.</li>
+        <li>Numbers with units, which side of a limit, and negation are compared separately. Word overlap can't tell 30 days from 60, or <i>over</i> $75 from <i>under</i>.</li>
+        <li>Adding a number, an "always", or dropping a "may" makes a claim partial.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>about this page</h3>
+      <p>The checker is ordinary Python with no dependencies. This page runs those same files in your browser with Pyodide, so nothing you type leaves this tab. It's deterministic and has no model or API key. Same input, same output.</p>
+      <p class="colophon__fine">Known blind spots: paraphrase with no shared words, negation inside an "if" clause, reasoning across two sentences. They're listed and pinned as tests in the repository README.</p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">This demo runs the checker in your browser and needs JavaScript. The code and tests are in the repository.</p></noscript>
+</body>
+</html>

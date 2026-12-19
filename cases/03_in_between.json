@@ -1,0 +1,10 @@
+{
+  "name": "in between: right, overstated, invented",
+  "why": "Claim 1 is supported. Claim 2 states the refund timeline as a fact when the policy says it 'may take up to' 10 business days: right topic, right number, lost qualifier. Claim 3 is invented.",
+  "reference": "returns_policy.md",
+  "answer": "Unworn items can be returned within 30 days of delivery for a full refund. Refunds take 10 business days to appear after we receive the return. We also offer free alterations on all jackets.",
+  "expect": {
+    "verdict": "partially_grounded",
+    "claims": ["supported", "partially_supported", "unsupported"]
+  }
+}

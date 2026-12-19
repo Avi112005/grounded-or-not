@@ -1,0 +1,12 @@
+{
+  "name": "supported: faithful paraphrase",
+  "why": "Every claim maps to a policy sentence. The second claim fuses two adjacent policy sentences, and the last keeps the policy's 'may ... up to' qualifier. The greeting is filler, not a claim.",
+  "reference": "returns_policy.md",
+  "answer": "Thanks for reaching out! You can return unworn items within 30 days of delivery for a full refund, as long as they are in the original packaging with the tags attached. Return shipping is free on orders over $75. Your refund is issued to your original payment method and may take up to 10 business days to appear.",
+  "required": ["Refunds may take up to 10 business days"],
+  "expect": {
+    "verdict": "grounded",
+    "claims": ["not_a_claim", "supported", "supported", "supported"],
+    "missing_required": []
+  }
+}

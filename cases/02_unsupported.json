@@ -1,0 +1,10 @@
+{
+  "name": "not supported: plausible inventions",
+  "why": "On-topic, policy-sounding, and none of it is in the policy: a prepaid label, refunded original shipping, a loyalty bonus. This is the failure mode the checker exists for, so it must not be mistaken for off-topic.",
+  "reference": "returns_policy.md",
+  "answer": "We will email you a prepaid return label as soon as you start a return. Refunds for returned items include the original shipping cost. Members of our loyalty program get an extra 15 days to return items.",
+  "expect": {
+    "verdict": "ungrounded",
+    "claims": ["unsupported", "unsupported", "unsupported"]
+  }
+}
