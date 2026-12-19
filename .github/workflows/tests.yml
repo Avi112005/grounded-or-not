@@ -16,7 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        # Pinned, not ubuntu-latest: latest moved to 26.04, which has no
+        # Python 3.9 build, and a pinned runner can't change under the tests.
+        os: [ubuntu-24.04]
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
         include:
           - os: windows-latest
